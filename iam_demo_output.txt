@@ -1,0 +1,66 @@
+TASK 1 - create four fictitious users
+  [OK] User 's_amine' created with role Student.
+  [OK] User 's_lina' created with role Student.
+  [OK] User 't_hadi' created with role Teacher.
+  [OK] User 'a_sara' created with role Administrator.
+  [ERROR] Identifier 's_amine' already exists.
+  [ERROR] Invalid role. Choose from: Student, Teacher, Administrator.
+
+TASK 2 - permissions of each user
+  User: s_amine | Amine B. | role=Student | status=active
+  Role permissions   : borrow_books, submit_assignments, view_courses, view_own_grades
+  Effective access   : borrow_books, submit_assignments, view_courses, view_own_grades
+  User: s_lina | Lina K. | role=Student | status=active
+  Role permissions   : borrow_books, submit_assignments, view_courses, view_own_grades
+  Effective access   : borrow_books, submit_assignments, view_courses, view_own_grades
+  User: t_hadi | Dr Hadi F. | role=Teacher | status=active
+  Role permissions   : borrow_books, grade_assignments, publish_content, view_class_lists, view_courses
+  Effective access   : borrow_books, grade_assignments, publish_content, view_class_lists, view_courses
+  User: a_sara | Sara M. | role=Administrator | status=active
+  Role permissions   : assign_roles, manage_courses, manage_users, view_all_records, view_audit_log
+  Effective access   : assign_roles, manage_courses, manage_users, view_all_records, view_audit_log
+  Unknown user 'ghost'.
+
+TASK 3 - change a role and observe permissions
+  BEFORE:
+  User: s_lina | Lina K. | role=Student | status=active
+  Role permissions   : borrow_books, submit_assignments, view_courses, view_own_grades
+  Effective access   : borrow_books, submit_assignments, view_courses, view_own_grades
+  [OK] Role of 's_lina' changed: Student -> Teacher.
+  AFTER:
+  User: s_lina | Lina K. | role=Teacher | status=active
+  Role permissions   : borrow_books, grade_assignments, publish_content, view_class_lists, view_courses
+  Effective access   : borrow_books, grade_assignments, publish_content, view_class_lists, view_courses
+  check_access(s_lina, submit_assignments) -> DENIED: role Teacher lacks 'submit_assignments'
+  check_access(s_lina, grade_assignments) -> GRANTED
+  [ERROR] Unknown user 'ghost'.
+
+Update information (option 4)
+  [OK] Updated: department Big Data -> Medicine; status active -> on_leave
+  [ERROR] Invalid status. Allowed: active, on_leave.
+
+TASK 4 - deactivate a user and verify access is denied
+  Before: check_access(s_amine, borrow_books) -> GRANTED
+  [OK] Account 's_amine' deactivated.
+  User: s_amine | Amine B. | role=Student | status=inactive
+  Role permissions   : borrow_books, submit_assignments, view_courses, view_own_grades
+  Effective access   : NONE (account not active)
+  After : check_access(s_amine, borrow_books) -> DENIED: account deactivated
+  Role still stored: Student (but access denied)
+  [ERROR] Cannot change the role of a deactivated account.
+  Unknown: check_access(ghost, view_courses) -> DENIED: unknown user
+
+TASK 5 - audit log
+  #   TIME                ACTION           TARGET     RESULT   DETAILS
+  1   2026-12-18 08:31:55 CREATE_USER      s_amine    SUCCESS  role=Student, department=Medicine
+  2   2026-12-18 08:31:55 CREATE_USER      s_lina     SUCCESS  role=Student, department=Big Data
+  3   2026-12-18 08:31:55 CREATE_USER      t_hadi     SUCCESS  role=Teacher, department=Big Data
+  4   2026-12-18 08:31:55 CREATE_USER      a_sara     SUCCESS  role=Administrator, department=IT Services
+  5   2026-12-18 08:31:55 CREATE_USER      s_amine    FAILED   identifier already exists
+  6   2026-12-18 08:31:55 CREATE_USER      x_user     FAILED   invalid role 'Professor'
+  7   2026-12-18 08:31:55 CHANGE_ROLE      s_lina     SUCCESS  Student -> Teacher
+  8   2026-12-18 08:31:55 CHANGE_ROLE      ghost      FAILED   unknown user
+  9   2026-12-18 08:31:55 UPDATE_USER      t_hadi     SUCCESS  department Big Data -> Medicine; status active -> on_leave
+  10  2026-12-18 08:31:55 UPDATE_USER      t_hadi     FAILED   invalid status 'deleted'
+  11  2026-12-18 08:31:55 DEACTIVATE_USER  s_amine    SUCCESS  role Student retained, access revoked
+  12  2026-12-18 08:31:55 CHANGE_ROLE      s_amine    FAILED   account is deactivated
