@@ -1,0 +1,42 @@
+========================================================================
+PART B - LOCAL SSO SIMULATION
+========================================================================
+
+[1] Failed login (wrong password):
+   token = None
+
+[2] One successful authentication at the IdP:
+   token issued: eyJhdWQiOiBbIm1vb2RsZSIsICJsaWJyYXJ5Iiwg...
+   payload     : {'aud': ['moodle', 'library', 'sis'], 'exp': 1800000600, 'iat': 1800000000, 'iss': 'https://idp.univ-a.example', 'jti': 'd215d6a17376f34a', 'sub': 'student01'}
+
+[3] Same token used on both services (no new password prompt):
+  [ACCESS GRANTED] moodle                                 -> Welcome student01 to moodle
+  [ACCESS GRANTED] library                                -> Welcome student01 to library
+
+[4] Negative tests:
+  [ACCESS DENIED ] missing token (Moodle)                 -> MISSING_TOKEN
+  [ACCESS DENIED ] random string (Library)                -> INVALID_SIGNATURE
+  [ACCESS DENIED ] tampered payload (Moodle)              -> INVALID_SIGNATURE
+  [ACCESS DENIED ] token signed by another key            -> INVALID_SIGNATURE
+  [ACCESS DENIED ] expired token (Moodle, +11 min)        -> TOKEN_EXPIRED
+  [ACCESS DENIED ] expired token (Library, +11 min)       -> TOKEN_EXPIRED
+
+[5] After expiry the user must re-authenticate at the IdP:
+  [ACCESS GRANTED] Moodle with new token                  -> Welcome student01 to moodle
+
+========================================================================
+PART C - IDENTITY FEDERATION (University A -> University B)
+========================================================================
+
+Home IdP   : https://idp.univ-a.example
+External SP: https://research-portal.univ-b.example
+
+Assertion payload: {'aud': 'https://research-portal.univ-b.example', 'exp': 1800000300, 'iat': 1800000000, 'iss': 'https://idp.univ-a.example', 'sub': 'student01'}
+
+Tests:
+  [ACCESS GRANTED] valid assertion                        -> User student01@https://idp.univ-a.example granted access to https://research-portal.univ-b.example
+  [ACCESS DENIED ] unknown issuer                         -> UNTRUSTED_ISSUER
+  [ACCESS DENIED ] spoofed issuer (wrong key)             -> INVALID_SIGNATURE
+  [ACCESS DENIED ] incorrect audience                     -> WRONG_AUDIENCE
+  [ACCESS DENIED ] expired assertion (+10 min)            -> ASSERTION_EXPIRED
+  [ACCESS DENIED ] tampered assertion                     -> INVALID_SIGNATURE
