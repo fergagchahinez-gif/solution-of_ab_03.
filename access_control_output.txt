@@ -1,0 +1,51 @@
+============================================================================== 
+PART A - DAC
+==============================================================================
+Owner of grades.txt: Alice | users: Alice, Bob, Charlie
+  [DENIED ] Bob read grades.txt (before grant)                   no ACL entry for this permission
+  [GRANTED] Alice read grades.txt (owner)                        listed in the resource ACL
+  [DENIED ] Bob tries to grant read to Charlie                   Bob is not the owner of grades.txt
+  [GRANTED] Alice grants read to Bob                             Alice granted 'read' on grades.txt to Bob
+  [GRANTED] Bob read grades.txt (after grant)                    listed in the resource ACL
+  [DENIED ] Bob write grades.txt (never granted)                 no ACL entry for this permission
+  [GRANTED] Alice grants write to Charlie                        Alice granted 'write' on grades.txt to Charlie
+  [GRANTED] Charlie write grades.txt                             listed in the resource ACL
+  [DENIED ] Charlie read grades.txt                              no ACL entry for this permission
+
+============================================================================== 
+PART B - RBAC
+==============================================================================
+  Student       : submit_assignment, view_courses, view_grades
+  Teacher       : access_exam, edit_grades, view_courses, view_grades
+  Administrator : manage_users, view_courses
+  Users: {'Alice': 'Teacher', 'Bob': 'Student', 'Charlie': 'Teacher', 'Dana': 'Administrator'}
+
+  [DENIED ] Student (Bob) edit_grades                            role Student lacks 'edit_grades'
+  [GRANTED] Teacher (Alice) view_grades                          role Teacher has 'view_grades'
+  [DENIED ] Teacher (Alice) manage_users                         role Teacher lacks 'manage_users'
+  [GRANTED] Administrator (Dana) manage_users                    role Administrator has 'manage_users'
+  [DENIED ] Unknown user (Eve) view_courses                      unknown user
+
+============================================================================== 
+PART C - MAC
+==============================================================================
+  Labels   : {'course_materials': 'Public', 'student_grades': 'Confidential', 'admin_records': 'Restricted', 'exam_paper': 'Restricted'}
+  Clearance: {'Alice': 'Confidential', 'Bob': 'Public', 'Charlie': 'Confidential', 'Dana': 'Restricted'}
+
+  [GRANTED] Bob -> course_materials                              clearance Public >= label Public
+  [DENIED ] Bob -> student_grades                                clearance Public < label Confidential
+  [GRANTED] Alice -> student_grades                              clearance Confidential >= label Confidential
+  [DENIED ] Alice -> exam_paper                                  clearance Confidential < label Restricted
+  [GRANTED] Dana -> admin_records                                clearance Restricted >= label Restricted
+
+============================================================================== 
+PART C - ABAC (exam paper) and RBAC vs ABAC
+==============================================================================
+  Policy: Teacher AND Computer Science AND 08:00-18:00
+
+  Case                        RBAC      ABAC      Explanation of the difference
+  Alice (Teacher, Comp.) 10:00GRANT     GRANT     same - ABAC: teacher + Computer Science + inside time window
+  Charlie (Teacher, Math.) 10:00GRANT     DENY      DIFFERENT - ABAC: department is Mathematics
+  Alice (Teacher, Comp.) 22:30GRANT     DENY      DIFFERENT - ABAC: 22:30 is outside 08:00-18:00
+  Bob (Student, Comp.) 10:00  DENY      DENY      same - ABAC: role is Student, not Teacher
+  Dana (Administrator, IT S.) 10:00DENY      DENY      same - ABAC: role is Administrator, not Teacher
